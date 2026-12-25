@@ -1,0 +1,136 @@
+/* Демонстрация «Правило левой руки»; общая раскладка — в assets/demo.css */
+
+.stage canvas {
+  cursor: grab;
+}
+
+/* подсказка у верхнего края, чтобы не закрывать подпись тока над проводником */
+.stage__hint {
+  top: 14px;
+}
+
+.stage__info {
+  width: 270px;
+}
+
+.stage canvas.is-dragging {
+  cursor: grabbing;
+}
+
+/* Подписи к объектам сцены: позиция задаётся из app.js по проекции 3D-точки */
+.labels {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.label3d {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font: italic 700 22px/1 var(--greek);
+  text-shadow: 0 0 6px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.label3d--motion {
+  color: #ff7b8a;
+}
+
+.label3d--velocity {
+  color: #ffffff;
+}
+
+.label3d--field {
+  color: #8cc2ff;
+}
+
+.label3d--force {
+  color: #6fd488;
+}
+
+.label3d--pole {
+  font: 800 22px/1 var(--font);
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.label3d--charge {
+  font: 800 20px/1 var(--font);
+  color: #10131a;
+  text-shadow: none;
+}
+
+.stage__solved {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  transform: translateX(-50%);
+  box-shadow: 0 0 28px rgba(87, 184, 110, 0.5);
+  pointer-events: none;
+}
+
+.stage__fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.checklist {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checklist li {
+  display: flex;
+  gap: 8px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.checklist li::before {
+  content: "✗";
+  flex: none;
+  width: 1em;
+  font-weight: 800;
+  color: var(--pink);
+}
+
+.checklist li.is-ok {
+  color: var(--text);
+}
+
+.checklist li.is-ok::before {
+  content: "✓";
+  color: var(--green);
+}
+
+/* Четыре направления — сеткой 2×2 */
+.seg--grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+@media (max-width: 640px) {
+  .stage__info {
+    width: 200px;
+  }
+
+  .label3d {
+    font-size: 18px;
+  }
+
+  .label3d--pole {
+    font-size: 18px;
+  }
+}

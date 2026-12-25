@@ -1,0 +1,201 @@
+/* Общая раскладка страниц-демонстраций: шапка, сцена слева, панель управления справа */
+
+.demo-head {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.back-link {
+  justify-self: start;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--text);
+}
+
+.demo-head__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+
+.demo-head h1 {
+  font-size: clamp(30px, 3.4vw, 46px);
+}
+
+.demo-head__lead {
+  max-width: 780px;
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-areas: "stage controls";
+  gap: 20px;
+}
+
+/* Сцена тянется на всю высоту колонки с панелями, но не ниже, чем помещается в экран под шапкой */
+.stage {
+  grid-area: stage;
+  position: relative;
+  min-height: clamp(440px, calc(100vh - 256px), 820px);
+  overflow: hidden;
+  border: 1px solid var(--panel-border);
+  border-radius: 24px;
+  background: rgba(6, 6, 10, 0.78);
+}
+
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.stage__hint {
+  position: absolute;
+  left: 50%;
+  top: 48px;
+  max-width: calc(100% - 24px);
+  margin: 0;
+  padding: 6px 14px;
+  transform: translateX(-50%);
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  background: rgba(10, 10, 14, 0.85);
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+
+.stage__hint.is-hidden {
+  opacity: 0;
+}
+
+/* Сноска в правом нижнем углу сцены */
+.stage__info {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: grid;
+  gap: 10px;
+  width: 220px;
+  padding: 12px 14px;
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  background: rgba(10, 10, 16, 0.82);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+/* блоки сноски разделены чертой; скрытые блоки (hidden) не в счёт */
+.stage__info > * + * {
+  padding-top: 10px;
+  border-top: 1px solid var(--panel-border);
+}
+
+.legend {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+
+.legend div {
+  display: flex;
+  gap: 8px;
+}
+
+.legend dt {
+  width: 1em;
+  flex: none;
+  font: italic 700 17px/1.3 var(--greek);
+}
+
+.legend dd {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--dim);
+}
+
+/* Панель управления */
+.controls {
+  grid-area: controls;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+
+.stack {
+  display: grid;
+  gap: 16px;
+}
+
+@media (max-width: 1080px) {
+  .demo {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "stage"
+      "controls";
+  }
+
+  .stage {
+    height: min(72vh, 640px);
+    min-height: 380px;
+  }
+
+  .controls {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    align-items: start;
+  }
+}
+
+@media (max-width: 640px) {
+  .stage {
+    border-radius: 18px;
+  }
+
+  .stage__hint {
+    width: max-content;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .stage__info {
+    right: 10px;
+    bottom: 10px;
+    gap: 8px;
+    width: 172px;
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+  .stage__info > * + * {
+    padding-top: 8px;
+  }
+
+  .legend dt {
+    font-size: 15px;
+  }
+}

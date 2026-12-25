@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Правило левой руки</title>
+  <meta name="description" content="Интерактивная 3D-демонстрация: правило левой руки для силы Ампера и силы Лоренца в поле постоянного магнита.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="assets/theme.css">
+  <link rel="stylesheet" href="assets/demo.css">
+  <link rel="stylesheet" href="left-hand-rule/style.css">
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <div class="page">
+    <header class="demo-head">
+      <a class="back-link" href="index.html">← Все демонстрации</a>
+      <div class="demo-head__title">
+        <span class="pill">Электромагнетизм</span>
+        <h1>Правило <mark>левой руки</mark></h1>
+      </div>
+      <p class="demo-head__lead">Линии поля входят в ладонь левой руки, четыре пальца — по току, отогнутый большой палец показывает силу Ампера. Для частицы пальцы ставят по скорости «+» или против скорости «−» — так находят силу Лоренца.</p>
+    </header>
+
+    <main class="demo">
+      <section class="stage" id="stage">
+        <canvas id="scene" role="img" aria-label="Левая рука между полюсами магнита: линии поля входят в ладонь, пальцы направлены по току, большой палец показывает силу"></canvas>
+        <div class="labels" id="labels" aria-hidden="true"></div>
+        <p class="stage__hint" id="hint">Тяните сцену, чтобы повернуть вид · двойной клик — вернуть вид</p>
+        <span class="pill pill--green stage__solved" id="solvedBadge" hidden>Верно!</span>
+        <p class="stage__fallback" id="fallback" hidden>Не удалось запустить 3D: нужен интернет для загрузки Three.js и браузер с поддержкой WebGL.</p>
+
+        <div class="stage__info">
+          <dl class="legend">
+            <div><dt id="lgMotionSym">I</dt><dd id="lgMotion">ток — четыре пальца</dd></div>
+            <div><dt>B</dt><dd id="lgField">линии поля — входят в ладонь</dd></div>
+            <div><dt>F</dt><dd id="lgForce">сила Ампера — большой палец</dd></div>
+          </dl>
+          <ul class="checklist" id="checklist" hidden>
+            <li id="ckFingers">Пальцы направлены по току</li>
+            <li id="ckPalm">Линии поля входят в ладонь</li>
+          </ul>
+        </div>
+      </section>
+
+      <aside class="controls" aria-label="Управление">
+        <section class="panel">
+          <h2 class="panel__title">Режим</h2>
+          <div class="stack">
+            <div class="seg" role="radiogroup" aria-label="Режим">
+              <label><input type="radio" name="mode" value="show" checked><span>Правило</span></label>
+              <label><input type="radio" name="mode" value="check"><span>Проверь себя</span></label>
+            </div>
+            <button class="btn btn--block" id="newTask" type="button" hidden>Новое задание</button>
+            <p class="note" id="modeNote"></p>
+          </div>
+        </section>
+
+        <section class="panel" id="guessPanel" hidden>
+          <h2 class="panel__title">Левая рука</h2>
+          <div class="stack">
+            <div class="field">
+              <div class="field__row"><span>Ладонь смотрит</span></div>
+              <div class="seg seg--grid" role="radiogroup" aria-label="Куда смотрит ладонь">
+                <label><input type="radio" name="palm" value="left"><span>← влево</span></label>
+                <label><input type="radio" name="palm" value="right"><span>→ вправо</span></label>
+                <label><input type="radio" name="palm" value="up"><span>↑ вверх</span></label>
+                <label><input type="radio" name="palm" value="down"><span>↓ вниз</span></label>
+                <label><input type="radio" name="palm" value="toward"><span>⊙ к нам</span></label>
+                <label><input type="radio" name="palm" value="away"><span>⊗ от нас</span></label>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field__row"><span>Четыре пальца направлены</span></div>
+              <div class="seg seg--grid" role="radiogroup" aria-label="Куда направлены пальцы">
+                <label><input type="radio" name="fingers" value="left"><span>← влево</span></label>
+                <label><input type="radio" name="fingers" value="right"><span>→ вправо</span></label>
+                <label><input type="radio" name="fingers" value="up"><span>↑ вверх</span></label>
+                <label><input type="radio" name="fingers" value="down"><span>↓ вниз</span></label>
+                <label><input type="radio" name="fingers" value="toward"><span>⊙ к нам</span></label>
+                <label><input type="radio" name="fingers" value="away"><span>⊗ от нас</span></label>
+              </div>
+            </div>
+            <p class="note">Направления — как в исходном виде сцены (двойной клик по сцене возвращает его).</p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel__title">Условия</h2>
+          <div class="stack">
+            <div class="field">
+              <div class="field__row"><span>Что движется в поле</span></div>
+              <div class="seg" role="radiogroup" aria-label="Объект">
+                <label><input type="radio" name="object" value="wire" checked><span>Проводник</span></label>
+                <label><input type="radio" name="object" value="plus"><span>Частица +</span></label>
+                <label><input type="radio" name="object" value="minus"><span>Частица −</span></label>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field__row"><span>Северный полюс</span></div>
+              <div class="seg" role="radiogroup" aria-label="Северный полюс">
+                <label><input type="radio" name="north" value="left"><span>слева</span></label>
+                <label><input type="radio" name="north" value="right" checked><span>справа</span></label>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field__row"><span id="dirTitle">Направление тока</span></div>
+              <div class="seg seg--grid" role="radiogroup" aria-label="Направление">
+                <label><input type="radio" name="dir" value="up" checked><span>↑ вверх</span></label>
+                <label><input type="radio" name="dir" value="down"><span>↓ вниз</span></label>
+                <label><input type="radio" name="dir" value="toward"><span>⊙ к нам</span></label>
+                <label><input type="radio" name="dir" value="away"><span>⊗ от нас</span></label>
+              </div>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+  <script src="left-hand-rule/app.js"></script>
+</body>
+</html>
