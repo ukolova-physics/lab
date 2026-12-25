@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+  <!-- Вид со стороны северного полюса: поле уходит от нас (⊗), ток вверх, сила Ампера влево.
+       Ладонь левой руки смотрит на нас — линии поля входят в неё, большой палец показывает F. -->
   <defs>
     <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
       <path d="M20 0H0V20" fill="none" stroke="#fff" stroke-opacity=".05"/>
@@ -11,9 +13,10 @@
       <stop offset="0" stop-color="#d14b8f" stop-opacity=".3"/>
       <stop offset=".6" stop-color="#d14b8f" stop-opacity="0"/>
     </radialGradient>
-    <marker id="fieldHead" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-      <path d="M10 0 0 5l10 5z" fill="#8cc2ff"/>
-    </marker>
+    <g id="into" fill="none" stroke="#8cc2ff" stroke-width="1.6" stroke-linecap="round">
+      <circle r="7"/>
+      <path d="M-4-4 4 4M4-4-4 4"/>
+    </g>
   </defs>
 
   <rect width="320" height="200" fill="#0b0b10"/>
@@ -21,49 +24,59 @@
   <rect width="320" height="200" fill="url(#glowP)"/>
   <rect width="320" height="200" fill="url(#grid)"/>
 
-  <!-- полюса: S слева, N справа -->
-  <path d="M80 52 94 44v96l-14 8z" fill="#8f2f29"/>
-  <rect x="40" y="52" width="40" height="96" rx="3" fill="#d2473f"/>
-  <path d="M240 52 226 44v96l14 8z" fill="#28499a"/>
-  <rect x="240" y="52" width="40" height="96" rx="3" fill="#3d6fe0"/>
-  <g font-family="sans-serif" font-weight="800" font-size="16" fill="#fff" text-anchor="middle">
-    <text x="60" y="106">S</text>
-    <text x="260" y="106">N</text>
-  </g>
+  <!-- дальний полюс S -->
+  <rect x="44" y="30" width="232" height="140" rx="4" fill="#d2473f" fill-opacity=".4" stroke="#fff" stroke-opacity=".18"/>
+  <text x="52" y="46" font-family="sans-serif" font-weight="800" font-size="12" fill="#fff" fill-opacity=".85">S</text>
 
-  <!-- линии поля от N к S -->
-  <g stroke="#8cc2ff" stroke-opacity=".7" stroke-width="1.4">
-    <path d="M226 70H94"/>
-    <path d="M226 100H94"/>
-    <path d="M226 130H94"/>
-  </g>
-  <g fill="#8cc2ff">
-    <path d="M118 70l8-4v8z"/>
-    <path d="M118 100l8-4v8z"/>
-    <path d="M118 130l8-4v8z"/>
-  </g>
+  <!-- линии поля уходят от нас -->
+  <use href="#into" x="74" y="56"/>
+  <use href="#into" x="74" y="98"/>
+  <use href="#into" x="74" y="140"/>
+  <use href="#into" x="112" y="56"/>
+  <use href="#into" x="112" y="98"/>
+  <use href="#into" x="112" y="140"/>
+  <use href="#into" x="232" y="56"/>
+  <use href="#into" x="232" y="98"/>
+  <use href="#into" x="232" y="140"/>
+  <use href="#into" x="264" y="56"/>
+  <use href="#into" x="264" y="98"/>
+  <use href="#into" x="264" y="140"/>
 
-  <!-- проводник с током вверх -->
-  <path d="M150 176V40" stroke="#c98a4a" stroke-width="4" stroke-linecap="round"/>
-  <path d="M150 24l-7 14h14z" fill="#ff5a6e"/>
-  <text x="162" y="34" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="15" fill="#ff7b8a">I</text>
+  <!-- проводник с током вверх, проходит за тыльной стороной руки -->
+  <path d="M172 184V34" stroke="#c98a4a" stroke-width="4" stroke-linecap="round"/>
+  <path d="M172 20l-7 14h14z" fill="#ff5a6e"/>
+  <text x="182" y="32" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="15" fill="#ff7b8a">I</text>
 
-  <!-- левая рука: пальцы по току, большой палец — по силе -->
-  <g fill="#f1c29b">
-    <rect x="160" y="62" width="9" height="36" rx="4.5"/>
-    <rect x="171" y="56" width="9" height="42" rx="4.5"/>
-    <rect x="182" y="60" width="9" height="38" rx="4.5"/>
-    <rect x="193" y="68" width="8" height="30" rx="4"/>
-    <rect x="158" y="90" width="45" height="44" rx="12"/>
-    <rect x="166" y="130" width="30" height="26" rx="8"/>
-    <path d="M162 108c-8 4-16 10-22 18-3 4 2 9 6 6 7-6 14-10 20-12z"/>
+  <!-- левая рука ладонью к нам: указательный палец слева, большой палец отогнут влево -->
+  <g fill="#f3c7a4">
+    <rect x="116" y="112" width="44" height="11" rx="5.5"/>
+    <rect x="152" y="66" width="9" height="38" rx="4.5"/>
+    <rect x="163" y="58" width="9.5" height="46" rx="4.75"/>
+    <rect x="174.5" y="62" width="9" height="42" rx="4.5"/>
+    <rect x="185" y="72" width="8" height="32" rx="4"/>
+    <rect x="151" y="94" width="43" height="42" rx="12"/>
+    <rect x="159" y="130" width="26" height="22" rx="6"/>
   </g>
-  <path d="M166 104c8 6 10 14 8 24M178 100c10 0 18 2 22 6" fill="none" stroke="#b07c5e" stroke-width="1.2" stroke-linecap="round"/>
-  <rect x="164" y="152" width="34" height="18" rx="4" fill="#2b2e38"/>
-  <rect x="164" y="152" width="34" height="3" fill="#57b86e"/>
+  <ellipse cx="158" cy="121" rx="10" ry="14" fill="#fbdcc2" fill-opacity=".55"/>
+  <ellipse cx="188" cy="120" rx="5" ry="10" fill="#fbdcc2" fill-opacity=".45"/>
+  <g fill="none" stroke="#b07c5e" stroke-linecap="round">
+    <path d="M152.5 78h8M152.5 89h8M163.5 70h8.5M163.5 83h8.5M175 74h8M175 86h8M185.5 82h7M185.5 91h7M133 113v9" stroke-width=".9" stroke-opacity=".7"/>
+    <path d="M191 104c-8-5-20-5-29 0" stroke-width="1.2"/>
+    <path d="M192 113c-9-4-19-3-26 1" stroke-width="1.2"/>
+    <path d="M160 101c10 9 12 23 10 33" stroke-width="1.2"/>
+  </g>
+  <rect x="156" y="148" width="32" height="24" rx="4" fill="#2b2e38"/>
+  <rect x="156" y="148" width="32" height="3" fill="#57b86e"/>
 
-  <!-- сила Ампера к зрителю -->
-  <path d="M150 112 112 152" stroke="#57b86e" stroke-width="4" stroke-linecap="round"/>
-  <path d="M104 160l4-16 12 10z" fill="#57b86e"/>
-  <text x="94" y="150" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="15" fill="#6fd488">F</text>
+  <!-- сила Ампера — туда же, куда большой палец -->
+  <path d="M112 117.5H60" stroke="#57b86e" stroke-width="4" stroke-linecap="round"/>
+  <path d="M46 117.5l15-7.5v15z" fill="#57b86e"/>
+  <text x="44" y="108" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="15" fill="#6fd488">F</text>
+
+  <!-- ближний полюс N — полупрозрачная рамка -->
+  <g stroke="#9bb8ff" stroke-opacity=".3">
+    <path d="M24 14 44 30M296 14 276 30M24 186l20-16M296 186l-20-16"/>
+  </g>
+  <rect x="24" y="14" width="272" height="172" rx="5" fill="#3d6fe0" fill-opacity=".1" stroke="#7aa2ff" stroke-opacity=".7"/>
+  <text x="32" y="180" font-family="sans-serif" font-weight="800" font-size="14" fill="#fff">N</text>
 </svg>
