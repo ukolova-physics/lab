@@ -26,7 +26,7 @@
 
   function card(demo, index) {
     const link = el("a", "card");
-    link.href = demo.slug + ".html";
+    link.href = demo.url || demo.slug + ".html";
 
     const preview = el("div", "card__preview");
     const img = el("img");
@@ -47,7 +47,7 @@
       body.append(tags);
     }
 
-    body.append(el("span", "card__cta", "Открыть демонстрацию →"));
+    body.append(el("span", "card__cta", demo.url ? "Открыть демонстрацию ↗" : "Открыть демонстрацию →"));
     link.append(preview, body);
     return link;
   }
