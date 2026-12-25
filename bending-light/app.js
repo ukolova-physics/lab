@@ -154,6 +154,7 @@
   const stage = $("stage");
   const canvas = $("scene");
   const ctx = canvas.getContext("2d");
+  const stageInfo = stage.querySelector(".stage__info");
 
   let W = 0;
   let H = 0;
@@ -161,6 +162,7 @@
   let O = { x: 0, y: 0 }; // точка падения
   let R = 0; // расстояние от лазера до точки падения
   let ui = 1; // масштаб приборов на сцене
+  let pui = 1; // масштаб измерителя скорости: на телефоне не мельче 0,9, иначе цифры не прочитать
 
   let dirty = true;
   let wasGrowing = false;
@@ -177,6 +179,7 @@
     canvas.height = Math.round(H * dpr);
     O = { x: W / 2, y: H / 2 };
     ui = clamp(Math.min(W, H) / 640, 0.6, 1.15);
+    pui = Math.max(ui, 0.9);
     // лазер целиком помещается на сцене при любом угле
     R = Math.max(70, Math.min(W, H) / 2 - 132 * ui - 10);
     dirty = true;
@@ -604,7 +607,7 @@
 
   /* ---------- Измеритель скорости ---------- */
 
-  const PROBE = { bx: 16, by: 8, bw: 168, bh: 72 }; // отступ и размер корпуса от датчика, в единицах ui
+  const PROBE = { bx: 16, by: 8, bw: 168, bh: 72 }; // отступ и размер корпуса от датчика, в единицах pui
   let probeSide = { x: 1, y: 1 }; // в какой четверти от датчика стоит корпус
 
   function clampProbe(S) {
@@ -612,31 +615,88 @@
     return { x: clamp(S.x, m, W - m), y: clamp(S.y, m, H - m) };
   }
 
-  // Луч через датчик проходит по двум противоположным четвертям вокруг него.
-  // Корпус ставим в свободную четверть, чтобы он не закрывал стрелку; без луча — не двигаем.
-  function placeProbeBody(S, reading) {
-    const reachX = (PROBE.bx + PROBE.bw + 4) * ui;
-    const reachY = (PROBE.by + PROBE.bh + 4) * ui;
-    const fits = (q) =>
-      (q.x > 0 ? S.x + reachX <= W : S.x - reachX >= 0) && (q.y > 0 ? S.y + reachY <= H : S.y - reachY >= 0);
-    const s = reading ? Math.sign(reading.dir.x) * Math.sign(reading.dir.y) : 0;
-    const isFree = (q) => s === 0 || q.x * q.y === -s;
-    const order = [probeSide, { x: 1, y: 1 }, { x: 1, y: -1 }, { x: -1, y: 1 }, { x: -1, y: -1 }];
-    probeSide = order.find((q) => isFree(q) && fits(q)) || order.find(fits) || probeSide;
+  const QUADS = [{ x: 1, y: 1 }, { x: 1, y: -1 }, { x: -1, y: 1 }, { x: -1, y: -1 }];
+
+  // Прямоугольник корпуса в локальных координатах датчика (единицы pui)
+  function probeBodyRect(q = probeSide) {
+    const { bx, by, bw, bh } = PROBE;
+    return { x: q.x > 0 ? bx : -(bx + bw), y: q.y > 0 ? by : -(by + bh), w: bw, h: bh };
   }
 
-  // Прямоугольник корпуса в локальных координатах датчика (единицы ui)
-  function probeBodyRect() {
-    const { bx, by, bw, bh } = PROBE;
-    return { x: probeSide.x > 0 ? bx : -(bx + bw), y: probeSide.y > 0 ? by : -(by + bh), w: bw, h: bh };
+  function overlapArea(a, b) {
+    const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+    const h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+    return w > 0 && h > 0 ? w * h : 0;
+  }
+
+  const circleHitsRect = (c, r) =>
+    Math.hypot(c.x - clamp(c.x, r.x, r.x + r.w), c.y - clamp(c.y, r.y, r.y + r.h)) < c.r;
+
+  // Что корпус не должен закрывать: лазер (цепочка кругов вдоль корпуса) и плашку с подписями углов
+  function probeObstacles(opt) {
+    const { ang } = laserFrame(opt);
+    const circles = [];
+    for (let lx = -125; lx <= 0; lx += 25) {
+      circles.push({ x: opt.L.x + Math.cos(ang) * lx * ui, y: opt.L.y + Math.sin(ang) * lx * ui, r: 26 * ui });
+    }
+    const s = stage.getBoundingClientRect();
+    const i = stageInfo.getBoundingClientRect();
+    return { circles, rects: [{ x: i.left - s.left, y: i.top - s.top, w: i.width, h: i.height }] };
+  }
+
+  // Штраф за четверть q: корпус не влез на сцену, закрыл стрелку, лазер или плашку, лёг на луч позади датчика
+  function bodyPenalty(S, q, dir, obstacles) {
+    const b = probeBodyRect(q);
+    const r = { x: S.x + b.x * pui, y: S.y + b.y * pui, w: b.w * pui, h: b.h * pui };
+    const inQuad = (vx, vy) => Math.sign(vx) === q.x && Math.sign(vy) === q.y;
+    let penalty = 0;
+    if (r.x < 4 || r.y < 4 || r.x + r.w > W - 4 || r.y + r.h > H - 4) penalty += 1e6;
+    if (dir && inQuad(dir.x, dir.y)) penalty += 1e5;
+    for (const o of obstacles.rects) {
+      const a = overlapArea(r, o);
+      if (a > 0) penalty += 1e4 + a;
+    }
+    if (obstacles.circles.some((c) => circleHitsRect(c, r))) penalty += 1e4;
+    if (dir && inQuad(-dir.x, -dir.y)) penalty += 1e3;
+    return penalty;
+  }
+
+  // Лучшая четверть для корпуса; текущая чуть в приоритете, чтобы корпус не прыгал без причины
+  function bestProbeSide(S, dir, obstacles) {
+    let side = probeSide;
+    let penalty = bodyPenalty(S, probeSide, dir, obstacles) - 1;
+    for (const q of QUADS) {
+      const p = bodyPenalty(S, q, dir, obstacles);
+      if (p < penalty) {
+        penalty = p;
+        side = q;
+      }
+    }
+    return { side, penalty };
+  }
+
+  function placeProbeBody(S, reading, opt) {
+    probeSide = bestProbeSide(S, reading && reading.dir, probeObstacles(opt)).side;
+  }
+
+  // Пока прибор не двигали — на отражённом луче при исходном положении лазера, как на эталонном рисунке.
+  // На тесной сцене (телефон) — дальше от точки падения, где корпусу хватает места.
+  function defaultProbePos() {
+    const a = toRad(DEFAULTS.angle);
+    const dir = { x: -DEFAULTS.sideX * Math.sin(a), y: DEFAULTS.sideY * Math.cos(a) };
+    const laser = { L: { x: O.x - dir.x * R, y: O.y + dir.y * R }, d: { x: dir.x, y: -dir.y } };
+    const obstacles = probeObstacles(laser);
+    let first = null;
+    for (const k of [0.9, 1.2, 1.5, 1.8]) {
+      const S = clampProbe({ x: O.x + dir.x * R * k, y: O.y + dir.y * R * k });
+      first = first || S;
+      if (bestProbeSide(S, dir, obstacles).penalty < 1e3) return S;
+    }
+    return first;
   }
 
   function probePos() {
-    if (!state.probe) {
-      // пока прибор не двигали — на отражённом луче при исходном положении лазера, как на эталонном рисунке
-      const a = toRad(DEFAULTS.angle);
-      return clampProbe({ x: O.x + Math.sin(a) * R * 0.9, y: O.y - Math.cos(a) * R * 0.9 });
-    }
+    if (!state.probe) return defaultProbePos();
     return clampProbe({ x: state.probe.fx * W, y: state.probe.fy * H });
   }
 
@@ -661,8 +721,8 @@
 
   function hitProbe(p) {
     const S = probePos();
-    const lx = (p.x - S.x) / ui;
-    const ly = (p.y - S.y) / ui;
+    const lx = (p.x - S.x) / pui;
+    const ly = (p.y - S.y) / pui;
     if (Math.hypot(lx, ly) <= 15) return true;
     const b = probeBodyRect();
     return lx >= b.x && lx <= b.x + b.w && ly >= b.y && ly <= b.y + b.h;
@@ -674,7 +734,7 @@
     const sy = probeSide.y;
     ctx.save();
     ctx.translate(S.x, S.y);
-    ctx.scale(ui, ui);
+    ctx.scale(pui, pui);
 
     // вектор скорости: длина пропорциональна v
     if (reading) {
@@ -769,7 +829,7 @@
     drawLaser(scene.main);
     const S = probePos();
     const reading = probeReading(beams, front, S);
-    placeProbeBody(S, reading);
+    placeProbeBody(S, reading, scene.main);
     drawProbe(S, reading);
   }
 

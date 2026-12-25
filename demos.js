@@ -1,8 +1,8 @@
 /*
- * Список демонстраций для каталога (demonstrations/index.html).
+ * Список демонстраций для каталога (index.html).
  *
  * Чтобы добавить демонстрацию:
- *   1. создайте страницу demonstrations/<slug>.html и папку demonstrations/<slug>/
+ *   1. создайте страницу <slug>.html и папку <slug>/
  *      (скрипты, стили и превью preview.svg/preview.png);
  *   2. добавьте сюда запись с тем же slug.
  *
