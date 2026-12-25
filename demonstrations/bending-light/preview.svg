@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M20 0H0V20" fill="none" stroke="#fff" stroke-opacity=".06"/>
+    </pattern>
+    <radialGradient id="glowG" cx="1" cy="0" r="1">
+      <stop offset="0" stop-color="#57b86e" stop-opacity=".35"/>
+      <stop offset=".6" stop-color="#57b86e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowP" cx="0" cy="1" r="1">
+      <stop offset="0" stop-color="#d14b8f" stop-opacity=".35"/>
+      <stop offset=".6" stop-color="#d14b8f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b3e49"/>
+      <stop offset=".35" stop-color="#a9afbc"/>
+      <stop offset="1" stop-color="#25272f"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="320" height="200" fill="#0b0b10"/>
+  <rect width="320" height="200" fill="url(#glowG)"/>
+  <rect width="320" height="200" fill="url(#glowP)"/>
+  <rect y="100" width="320" height="100" fill="#5c62c8" fill-opacity=".24"/>
+  <rect width="320" height="200" fill="url(#grid)"/>
+  <line x1="0" y1="100" x2="320" y2="100" stroke="#fff" stroke-opacity=".35"/>
+  <line x1="160" y1="28" x2="160" y2="172" stroke="#fff" stroke-opacity=".55" stroke-dasharray="5 5"/>
+
+  <!-- лучи -->
+  <g stroke="#ff3b3b" stroke-linecap="round" fill="none">
+    <path d="M87.2 38.9L160 100L230.5 200" stroke-width="8" stroke-opacity=".18"/>
+    <path d="M87.2 38.9L160 100L230.5 200" stroke-width="2.6"/>
+    <path d="M160 100L279.1 0" stroke-width="2.2" stroke-opacity=".3"/>
+  </g>
+
+  <!-- углы -->
+  <g fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.2">
+    <path d="M160 70A30 30 0 0 0 137 80.7"/>
+    <path d="M160 70A30 30 0 0 1 183 80.7"/>
+    <path d="M160 130A30 30 0 0 0 177.3 124.5"/>
+  </g>
+
+  <!-- лазер -->
+  <g transform="translate(87.2 38.9) rotate(40)">
+    <rect x="-60" y="-11" width="48" height="22" rx="4" fill="url(#metal)" stroke="#111" stroke-width="1"/>
+    <rect x="-13" y="-7" width="13" height="14" rx="2" fill="#2a2c34" stroke="#111" stroke-width="1"/>
+    <rect x="-22" y="-11" width="4" height="22" fill="#57b86e"/>
+    <circle cx="-38" cy="0" r="6" fill="#ff3b3b" stroke="#5a0d0d" stroke-width="1.2"/>
+  </g>
+
+  <!-- измеритель скорости -->
+  <g transform="translate(222 40)">
+    <rect width="72" height="34" rx="9" fill="#12121a" stroke="#57b86e" stroke-width="1.4"/>
+    <text x="36" y="16" fill="#fff" font-family="monospace" font-size="12" font-weight="700" text-anchor="middle">1,00 c</text>
+    <text x="36" y="27" fill="#b9b9c8" font-family="sans-serif" font-size="7" font-weight="700" letter-spacing=".6" text-anchor="middle">СКОРОСТЬ</text>
+  </g>
+</svg>

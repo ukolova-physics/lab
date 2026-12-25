@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Преломление света</title>
+  <meta name="description" content="Интерактивная демонстрация: отражение и преломление лазерного луча на границе двух сред, закон Снеллиуса, скорость света в веществе.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="assets/theme.css">
+  <link rel="stylesheet" href="bending-light/style.css">
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <div class="page">
+    <header class="demo-head">
+      <a class="back-link" href="index.html">← Все демонстрации</a>
+      <div class="demo-head__title">
+        <span class="pill">Оптика</span>
+        <h1>Преломление <mark>света</mark></h1>
+      </div>
+      <p class="demo-head__lead">Что происходит с лучом на границе двух сред: часть света отражается, часть проходит дальше и меняет направление, потому что в веществе свет движется медленнее.</p>
+    </header>
+
+    <main class="demo">
+      <section class="stage" id="stage">
+        <canvas id="scene" role="img" aria-label="Лазерный луч падает на границу двух сред, отражается и преломляется"></canvas>
+        <p class="stage__hint" id="hint">Перетащите лазер, чтобы изменить угол · нажмите красную кнопку, чтобы включить или выключить</p>
+
+        <div class="stage__info">
+          <dl class="legend">
+            <div><dt>α</dt><dd>угол падения</dd></div>
+            <div><dt>β</dt><dd>угол отражения</dd></div>
+            <div><dt>γ</dt><dd>угол преломления</dd></div>
+          </dl>
+          <div class="energy">
+            <div class="energy__label">Отражено / прошло</div>
+            <div class="energy__value mono" id="rRT">—</div>
+            <div class="rt-bar" aria-hidden="true"><span id="rtBarR"></span></div>
+          </div>
+        </div>
+
+        <span class="pill stage__tir" id="tirBadge" hidden>Полное внутреннее отражение</span>
+        <span class="pill stage__boost" id="boostBadge" title="Веер цветов шире, чем в реальности" hidden>Дисперсия усилена ×10</span>
+      </section>
+
+      <aside class="controls" aria-label="Управление">
+        <section class="panel">
+          <h2 class="panel__title">Лазер</h2>
+          <div class="stack">
+            <div class="field">
+              <div class="field__row">
+                <label for="wavelength">Длина волны</label>
+                <output for="wavelength"><i class="swatch" id="wavelengthSwatch"></i><span id="wavelengthValue">650 нм</span></output>
+              </div>
+              <input class="range range--spectrum" id="wavelength" type="range" min="380" max="700" step="1" value="650">
+            </div>
+
+            <div>
+              <label class="switch">Белый свет <input type="checkbox" id="whiteLight"></label>
+              <label class="switch">Усилить дисперсию ×10 <input type="checkbox" id="boost"></label>
+              <p class="note">Дисперсия — зависимость n от длины волны. В реальности веер цветов очень узкий, ×10 делает его заметным.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel__title">Среды</h2>
+          <div class="stack">
+            <div class="medium" data-medium="top">
+              <div class="medium__head">
+                <i class="medium__swatch" aria-hidden="true"></i>
+                <h3>Верхняя среда</h3>
+                <span class="medium__name"></span>
+              </div>
+              <div class="chips" role="group" aria-label="Материал верхней среды"></div>
+              <div class="field">
+                <div class="field__row"><label for="nTop">Показатель преломления n (589 нм)</label><output class="n-value" for="nTop"></output></div>
+                <input class="range n-range" id="nTop" type="range" min="1" max="2.5" step="0.01">
+                <p class="note n-actual"></p>
+              </div>
+            </div>
+
+            <button class="btn btn--block" id="swap" type="button">⇅ Поменять среды местами</button>
+
+            <div class="medium" data-medium="bottom">
+              <div class="medium__head">
+                <i class="medium__swatch" aria-hidden="true"></i>
+                <h3>Нижняя среда</h3>
+                <span class="medium__name"></span>
+              </div>
+              <div class="chips" role="group" aria-label="Материал нижней среды"></div>
+              <div class="field">
+                <div class="field__row"><label for="nBottom">Показатель преломления n (589 нм)</label><output class="n-value" for="nBottom"></output></div>
+                <input class="range n-range" id="nBottom" type="range" min="1" max="2.5" step="0.01">
+                <p class="note n-actual"></p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel__title">Вид</h2>
+          <div class="stack">
+            <div class="seg" role="radiogroup" aria-label="Режим отображения">
+              <label><input type="radio" name="mode" value="ray" checked><span>Лучи</span></label>
+              <label><input type="radio" name="mode" value="wave"><span>Волны</span></label>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script src="bending-light/app.js"></script>
+</body>
+</html>
